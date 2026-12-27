@@ -187,6 +187,12 @@ impl Router {
         }
 
         if start.intersection == end.intersection {
+            // Both positions could be exactly at the intersection, but on different roads. The route
+            // would have no geometry.
+            if matches!(start.fraction_along, 0. | 1.) && matches!(end.fraction_along, 0. | 1.) {
+                bail!("start = end");
+            }
+
             let common_intersection = start.intersection;
             debug!("path: start = end intersection case");
             let start_road = &graph.roads[start.road.0];
